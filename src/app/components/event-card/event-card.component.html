@@ -1,62 +1,63 @@
-<div class="group bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col">
-  <div class="relative h-48 bg-slate-200 overflow-hidden">
-    <img
-      [src]="event.image"
-      [alt]="event.title"
-      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-    />
-    <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent"></div>
-    <span class="absolute top-3 left-3 bg-indigo-600/95 backdrop-blur-sm text-white text-xs font-semibold px-3 py-1 rounded-full shadow-sm">
-      {{ event.category }}
-    </span>
-    <span class="absolute top-3 right-3 bg-slate-900/80 backdrop-blur-sm text-white text-xs font-medium px-3 py-1 rounded-full">
-      {{ event.date | daysUntil }}
-    </span>
-    <span class="absolute bottom-3 left-3 text-white text-xs font-medium">
-      {{ event.date | date: 'dd MMM yyyy' }} &bull; {{ event.time }}
-    </span>
+<article class="grid grid-cols-[5.5rem_1fr] gap-x-4 gap-y-3 py-5 sm:grid-cols-[7rem_1fr_auto] sm:items-center lg:grid-cols-[7rem_1fr_auto_auto_auto] lg:gap-x-8">
+  <!-- Photo de l'événement (jamais de texte posé dessus) -->
+  <img
+    [src]="event.image"
+    [alt]="''"
+    loading="lazy"
+    [style.view-transition-name]="'ev-photo-' + event.id"
+    class="row-span-2 aspect-[4/3] w-full bg-seat object-cover sm:row-span-1"
+  />
+
+  <!-- Quoi / où / quand : pipe prédéfini date + routerLink vers la page détail -->
+  <div class="min-w-0">
+    <p class="label">
+      {{ event.category }} · {{ event.date | date: 'EEE d MMM' }}@if (event.time) { · {{ event.time }}}
+    </p>
+    <h3 class="mt-1 text-3xl">
+      <a [routerLink]="['/events', event.id]" class="inline-block transition-colors duration-200 hover:text-link focus-visible:text-link"
+        [style.view-transition-name]="isNext ? null : 'ev-title-' + event.id">{{ event.title }}</a>
+    </h3>
+    <p class="mt-1 text-sm text-muted">{{ event.venue }}</p>
   </div>
 
-  <div class="p-5 flex-1 flex flex-col justify-between">
-    <div>
-      <h3 class="text-lg font-bold text-slate-900 group-hover:text-indigo-600 transition-colors mb-1">
-        {{ event.title }}
-      </h3>
-      <p class="text-sm text-slate-500 mb-3">{{ event.venue }}</p>
-
-      @if (reservation) {
-        <div class="flex flex-wrap gap-1.5 mb-2">
-          @for (seat of reservation.seats; track seat) {
-            <span class="bg-indigo-50 text-indigo-700 text-xs font-bold px-2 py-0.5 rounded-md">
-              {{ seat }}
-            </span>
-          }
-        </div>
-        <p class="text-xs text-slate-400">
-          Réservé par {{ reservation.customerName }}
-        </p>
+  <!-- Composant imbriqué : mini plan de salle, rempli d'après les places réservées -->
+  <div class="col-start-2 flex items-center gap-3 sm:col-start-auto lg:order-none">
+    <app-mini-seat-map [booked]="event.bookedSeats" [total]="event.totalSeats" />
+    <!-- Directive prédéfinie [ngClass] : la couleur dépend du nombre de places restantes -->
+    <p class="text-sm font-bold leading-tight"
+      [ngClass]="{ 'text-muted': left === 0, 'text-gold': left > 0 && left <= lastSeats, 'text-stage': left > lastSeats }">
+      @if (left === 0) {
+        Complet
+      } @else if (left <= lastSeats) {
+        {{ left }} dernières
+      } @else {
+        {{ left }}<span class="font-normal text-muted">&nbsp;libres</span>
       }
-    </div>
-
-    <div class="flex items-center justify-between pt-4 mt-3 border-t border-slate-100">
-      <div>
-        <span class="text-xl font-extrabold text-indigo-600">
-          {{ (reservation ? reservation.totalPrice : event.price) | currencyTnd }}
-        </span>
-        <p class="text-xs text-slate-400 mt-0.5">
-          {{ reservation ? reservation.seats.length + ' place(s) réservée(s)' : availableSeats + ' places disponibles' }}
-        </p>
-      </div>
-
-      <button
-        (click)="reservation ? onCancel() : onBook()"
-        [class]="reservation
-          ? 'bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200'
-          : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm'"
-        class="text-sm font-semibold px-4 py-2.5 rounded-xl transition cursor-pointer"
-      >
-        {{ reservation ? 'Annuler' : 'Réserver' }}
-      </button>
-    </div>
+    </p>
   </div>
-</div>
+
+  <!-- Prix : pipe personnalisé currencyTnd -->
+  <p class="col-start-2 font-display text-3xl font-bold sm:col-start-2 lg:col-start-auto">
+    {{ event.price | currencyTnd }}
+  </p>
+
+  <!-- Actions : favori (service partagé) et réservation (@Output vers le parent) -->
+  <div class="col-span-2 flex items-center gap-2 sm:col-span-1 sm:col-start-3 sm:row-start-1 sm:justify-end lg:col-start-auto lg:row-start-auto">
+    <button
+      type="button"
+      (click)="toggleFavorite()"
+      [attr.aria-pressed]="isFavorite"
+      [attr.aria-label]="isFavorite ? 'Retirer ' + event.title + ' des favoris' : 'Ajouter ' + event.title + ' aux favoris'"
+      [class]="isFavorite ? 'border-gold text-gold' : 'border-rule text-muted hover:border-seat-edge hover:text-stage'"
+      class="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-[var(--radius-btn)] border transition-colors"
+    >
+      <!-- Icône marque-page en forme de billet, dessinée pour EventTicket -->
+      <svg class="h-5 w-5" viewBox="0 0 20 20" aria-hidden="true">
+        <path d="M5 2.5h10v15l-5-3.2-5 3.2z" [attr.fill]="isFavorite ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+      </svg>
+    </button>
+    <button type="button" class="btn flex-1 sm:flex-none" [disabled]="left === 0" (click)="onBook()">
+      {{ left === 0 ? 'Complet' : 'Choisir mes places' }}
+    </button>
+  </div>
+</article>

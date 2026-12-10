@@ -1,5 +1,9 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
+/**
+ * PIPE PERSONNALISÉ : {{ '2026-12-15' | daysUntil }} affiche « Dans 5 jours »,
+ * « Demain », « Aujourd'hui » ou « Passé ». Utilisé dans « Mes billets ».
+ */
 @Pipe({
   name: 'daysUntil',
   standalone: true

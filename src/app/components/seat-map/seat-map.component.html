@@ -1,43 +1,106 @@
-<div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-  <div class="flex items-center justify-between mb-4">
-    <h3 class="text-lg font-bold text-slate-900">Plan de salle</h3>
-    <span class="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">Max 5 places</span>
-  </div>
+<section class="hall-floor overflow-hidden" [class]="compact ? 'hall-compact px-3 pb-4 pt-5 sm:px-6' : 'px-3 pb-6 pt-7 sm:px-8'" [attr.aria-labelledby]="headingId">
+  <h2 [id]="headingId" class="sr-only">Plan de salle</h2>
 
-  <div class="w-4/5 mx-auto bg-gradient-to-r from-slate-700 via-slate-900 to-slate-700 text-white text-center text-xs font-semibold py-2 rounded-t-2xl mb-6 tracking-widest uppercase shadow-md">
-    Scène
-  </div>
+  <div class="relative">
+    <!-- La scène, vers laquelle toute la salle est tournée -->
+    <div class="mx-auto max-w-[24rem]">
+      <div #stage class="stage-lip h-8 rounded-b-[50%_100%] bg-stage" aria-hidden="true"></div>
+      <p class="label mt-2 text-center">Scène</p>
+    </div>
 
-  <div class="flex flex-col gap-2.5 items-center">
-    @for (row of rows; track row) {
-      <div class="flex gap-2.5">
-        @for (col of cols; track col) {
-          @let seatId = getSeatId(row, col);
-          <button
-            type="button"
-            [appSeatStatus]="getSeatStatus(seatId)"
-            (click)="onToggle(seatId)"
-            class="w-10 h-10 rounded-xl border text-xs font-bold transition-transform active:scale-95 cursor-pointer shadow-xs"
-          >
-            {{ seatId }}
-          </button>
+    <!-- Lignes de vue : de chaque place choisie vers la scène -->
+    <svg class="pointer-events-none absolute inset-0 z-10 h-full w-full" [attr.viewBox]="'0 0 ' + box().w + ' ' + box().h" aria-hidden="true">
+      @for (l of lines(); track $index) {
+        <line [attr.x1]="l.x1" [attr.y1]="l.y1" [attr.x2]="l.x2" [attr.y2]="l.y2" class="sightline" />
+        <circle [attr.cx]="l.x2" [attr.cy]="l.y2" r="3" class="fill-signal" />
+      }
+    </svg>
+
+    <!-- Les gradins, inclinés en perspective comme vus du fond de la salle -->
+    <div class="hall-tilt" [class]="compact ? 'mt-3' : 'mt-5'" (mouseleave)="hovered.set(null)" (focusout)="onFocusOut($event)">
+      <div #hall class="flex flex-col items-center pb-2" [class]="compact ? 'gap-2.5' : 'gap-3 sm:gap-4'">
+        @for (row of rows; track row; let r = $index) {
+          <div class="relative flex items-center gap-1.5 sm:gap-2.5" role="group" [attr.aria-label]="'Rang ' + row">
+            <!-- La marche du gradin sous ce rang -->
+            <span class="pointer-events-none absolute -inset-x-6 -bottom-2 h-10 rounded-b-[50%] border-b border-seat-edge/30" aria-hidden="true"></span>
+            <span class="w-5 text-center font-display text-base font-bold text-muted" aria-hidden="true">{{ row }}</span>
+            @for (col of cols; track col; let c = $index) {
+              @let id = seatId(row, col);
+              @let status = statusOf(id);
+              @if (col === aisle) {
+                <span class="w-3 sm:w-6" aria-hidden="true"></span>
+              }
+              <span class="inline-block" [style.transform]="curve(col)">
+                <button
+                  type="button"
+                  [attr.data-seat]="id"
+                  [appSeatStatus]="status"
+                  (click)="onToggle(id)"
+                  (mouseenter)="hovered.set(id)"
+                  (focus)="hovered.set(id)"
+                  (keydown)="onKey($event, r, c)"
+                  [attr.aria-pressed]="status === 'selected'"
+                  [attr.aria-label]="'Rang ' + row + ', place ' + col + (status === 'booked' ? ', déjà réservée' : status === 'selected' ? ', choisie' : ', libre')"
+                  class="seat h-10 w-10 cursor-pointer rounded-t-[12px] rounded-b-[3px] border text-sm font-bold sm:h-12 sm:w-12"
+                >
+                  {{ col }}
+                </button>
+              </span>
+            }
+            <span class="w-5 text-center font-display text-base font-bold text-muted" aria-hidden="true">{{ row }}</span>
+          </div>
         }
       </div>
-    }
+    </div>
   </div>
 
-  <div class="flex justify-center gap-6 mt-6 pt-4 border-t border-slate-100 text-xs text-slate-600">
-    <span class="flex items-center gap-1.5">
-      <span class="w-3.5 h-3.5 rounded bg-emerald-100 border border-emerald-300 inline-block"></span>
-      Disponible
-    </span>
-    <span class="flex items-center gap-1.5">
-      <span class="w-3.5 h-3.5 rounded bg-indigo-600 inline-block"></span>
-      Sélectionnée
-    </span>
-    <span class="flex items-center gap-1.5">
-      <span class="w-3.5 h-3.5 rounded bg-slate-200 inline-block"></span>
-      Réservée
-    </span>
+  <!-- Vue depuis la place : taille fixe, s'anime d'une place à l'autre sans faire sauter la page -->
+  <div class="grid items-center gap-3 border border-rule bg-house/60 p-2.5 sm:gap-4"
+    [class]="compact ? 'mt-3 grid-cols-[7.5rem_1fr]' : 'mt-6 grid-cols-[7.5rem_1fr] sm:grid-cols-[10rem_1fr]'">
+    @let p = preview();
+    <svg viewBox="0 0 160 90" class="view-preview h-auto w-full bg-floor" role="img"
+      [attr.aria-label]="p ? 'Aperçu de la vue depuis la place ' + p : 'Aperçu de la vue'">
+      <path d="M0 90 L60 40 M160 90 L100 40 M40 90 L70 40 M120 90 L90 40" class="stroke-rule" fill="none" stroke-width="1" />
+      <rect x="-59" y="0" width="118" height="22" class="fill-stage" [style.transform]="stageTransform(p)" [style.opacity]="p ? 1 : 0.35" />
+      @for (row of headRows; track row) {
+        <g [style.transform]="headShift(p, row)" [style.opacity]="p && row < rowIndex(p) ? 1 : 0">
+          @for (k of headCols; track k) {
+            <path [attr.d]="headPath(row, k)" class="fill-seat" />
+          }
+        </g>
+      }
+    </svg>
+    <div class="min-w-0" aria-live="polite">
+      <p class="label">Vue depuis la place <span class="normal-case tracking-normal">· aperçu indicatif</span></p>
+      @if (p) {
+        <p class="mt-1 truncate font-display text-2xl font-bold uppercase leading-none sm:text-3xl">Rang {{ p[0] }} · Place {{ p.slice(1) }}</p>
+        <p class="mt-1.5 truncate text-sm text-stage">{{ viewLabel(p) }}</p>
+        <p class="truncate text-sm text-muted">{{ depthLabel(p) }}</p>
+      } @else {
+        <p class="mt-1 truncate font-display text-2xl font-bold uppercase leading-none text-muted sm:text-3xl">Survolez une place</p>
+        <p class="mt-1.5 truncate text-sm text-muted">ou parcourez-les avec les flèches</p>
+        <p class="truncate text-sm text-muted">pour voir la scène depuis chacune.</p>
+      }
+    </div>
   </div>
-</div>
+
+  <!-- Légende et état de la sélection (aria-live : lu par les lecteurs d'écran) -->
+  <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-rule text-sm" [class]="compact ? 'mt-3 pt-3' : 'mt-5 pt-4'">
+    <ul class="flex flex-wrap gap-x-5 gap-y-2 text-muted">
+      <li class="flex items-center gap-2"><span class="h-4 w-4 rounded-t-[5px] rounded-b-[2px] border border-seat-edge bg-floor"></span>Libre</li>
+      <li class="flex items-center gap-2"><span class="h-4 w-4 rounded-t-[5px] rounded-b-[2px] border border-stage bg-signal"></span>Votre choix</li>
+      <li class="flex items-center gap-2"><span class="seat-booked h-4 w-4 rounded-t-[5px] rounded-b-[2px] border border-seat bg-seat"></span>Réservée</li>
+    </ul>
+    <p class="text-xs text-muted">Plan indicatif · {{ rows.length * cols.length }} places</p>
+  </div>
+
+  <p class="min-h-6 text-sm font-bold" [class]="compact ? 'mt-2' : 'mt-3'" aria-live="polite">
+    @if (limitHit) {
+      <span class="text-gold">{{ max }} places maximum par réservation.</span>
+    } @else if (selectedSeats.length > 0) {
+      <span class="text-stage">{{ selectedSeats.length }} place{{ selectedSeats.length > 1 ? 's' : '' }} choisie{{ selectedSeats.length > 1 ? 's' : '' }} : {{ selectedSeats.join(', ') }}</span>
+    } @else {
+      <span class="font-normal text-muted">Touchez une place libre pour la choisir.</span>
+    }
+  </p>
+</section>

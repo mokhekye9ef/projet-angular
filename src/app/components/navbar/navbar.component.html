@@ -1,32 +1,48 @@
-<nav class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md text-white border-b border-slate-800 shadow-sm">
-  <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between">
-    <a routerLink="/events" class="text-xl font-extrabold tracking-tight flex items-center gap-2.5">
-      <span class="bg-gradient-to-br from-indigo-500 to-violet-600 px-2.5 py-1 rounded-lg text-xs font-black shadow-sm">
-        ET
-      </span>
-      <span>Event<span class="text-indigo-400">Ticket</span></span>
+<a href="#contenu" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-[var(--radius-btn)] focus:bg-stage focus:px-4 focus:py-2 focus:font-bold focus:text-house">
+  Aller au contenu
+</a>
+
+<!-- Barre flottante : se cache quand on descend, revient quand on remonte ou au clavier -->
+<header
+  class="floating-nav fixed inset-x-3 top-3 z-50 sm:inset-x-6"
+  [class.nav-hidden]="hidden()"
+>
+  <nav
+    class="mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-[14px] border bg-floor pl-4 pr-2 transition-colors duration-300 sm:pl-5"
+    [class]="scrolled() ? 'border-seat-edge/50' : 'border-rule'"
+    aria-label="Navigation principale"
+  >
+    <a routerLink="/events" class="py-3.5" aria-label="EventTicket, accueil">
+      <img src="logo-light.png" alt="EventTicket" class="h-6 w-auto sm:h-7" width="152" height="28" />
     </a>
 
-    <div class="flex items-center gap-2 text-sm font-medium">
-      <a
-        routerLink="/events"
-        routerLinkActive="bg-indigo-600/20 text-indigo-300"
-        class="px-3.5 py-1.5 rounded-lg hover:bg-slate-800 transition"
-      >
-        Événements
-      </a>
-      <a
-        routerLink="/my-tickets"
-        routerLinkActive="bg-indigo-600/20 text-indigo-300"
-        class="px-3.5 py-1.5 rounded-lg hover:bg-slate-800 transition flex items-center gap-2"
-      >
-        <span>Mes Billets</span>
-        @if (bookingService.reservationCount() > 0) {
-          <span class="bg-indigo-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
-            {{ bookingService.reservationCount() }}
-          </span>
-        }
-      </a>
-    </div>
-  </div>
-</nav>
+    <ul class="flex items-center gap-1">
+      <li>
+        <a
+          routerLink="/events"
+          routerLinkActive="!bg-stage !text-house"
+          class="block whitespace-nowrap rounded-[9px] px-2.5 py-2 font-display text-[15px] font-bold uppercase tracking-[0.08em] text-muted transition-colors duration-200 hover:text-stage sm:px-3.5 sm:tracking-[0.12em]"
+        >
+          Événements
+        </a>
+      </li>
+      <li>
+        <a
+          routerLink="/my-tickets"
+          routerLinkActive="!bg-stage !text-house"
+          class="flex items-center gap-1.5 whitespace-nowrap rounded-[9px] px-2.5 py-2 font-display text-[15px] font-bold uppercase tracking-[0.08em] text-muted transition-colors duration-200 hover:text-stage sm:gap-2 sm:px-3.5 sm:tracking-[0.12em]"
+        >
+          Mes billets
+          @if (bookingService.reservationCount() > 0) {
+            <span
+              class="grid h-5 min-w-5 place-items-center rounded-sm bg-signal px-1 font-sans text-xs font-bold tracking-normal text-white"
+              [attr.aria-label]="bookingService.reservationCount() + ' réservations'"
+            >
+              {{ bookingService.reservationCount() }}
+            </span>
+          }
+        </a>
+      </li>
+    </ul>
+  </nav>
+</header>

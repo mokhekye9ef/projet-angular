@@ -1,1 +1,343 @@
 @import "tailwindcss";
+
+/* ==========================================================================
+   EventTicket · "Les Gradins"
+   The page is the auditorium with the house lights down. Content sits on
+   the lit stage. Colours come from the logo (house navy, signal blue) and
+   its star (gold, used only for "last seats").
+   ========================================================================== */
+@theme {
+  --font-sans: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Big Shoulders Display", "Atkinson Hyperlegible Next", ui-sans-serif, sans-serif;
+
+  --color-house: #021d48;       /* page background, dominant */
+  --color-floor: #011430;       /* seat-map floor, footer */
+  --color-rule: #1c3360;        /* hairlines on house */
+  --color-stage: #eef2f8;       /* headings, stage, text on dark */
+  --color-muted: #9fb2d0;       /* secondary text on house (7.7:1) */
+  --color-seat: #2e4a7a;        /* free seat fill */
+  --color-seat-edge: #6f8bbe;   /* free seat outline (4.8:1 on house) */
+  --color-signal: #0e6fff;      /* logo blue: selected seats, focus */
+  --color-action: #0a5fe0;      /* button fill, white text 5.6:1 */
+  --color-action-strong: #084fbf;
+  --color-link: #5b9bff;        /* blue text on house (6:1) */
+  --color-gold: #f2b33d;        /* last seats only */
+  --color-alert: #ff8a80;       /* errors on house (7.2:1) */
+  --color-ink-muted: #5d6f8f;   /* secondary text on stage (4.5:1) */
+
+  --radius-btn: 6px;
+
+  --ease-quick: 160ms cubic-bezier(0.2, 0, 0, 1);
+  --ease-settle: 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-house font-sans text-[15px] leading-relaxed text-stage;
+  }
+
+  h1, h2, h3 {
+    @apply font-display font-bold uppercase leading-[0.95] tracking-[0.01em];
+  }
+
+  ::selection {
+    @apply bg-signal text-white;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  /* Signage label: the small all-caps text on venue boards */
+  .label {
+    @apply font-display text-[13px] font-semibold uppercase tracking-[0.14em] text-muted;
+  }
+
+  /* Primary button: a lit edge on top, presses down when clicked. */
+  .btn {
+    @apply relative inline-flex cursor-pointer select-none items-center justify-center gap-2 rounded-[var(--radius-btn)]
+      bg-action px-5 py-3 font-bold text-white
+      disabled:cursor-not-allowed disabled:bg-seat disabled:text-muted;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -2px 0 rgb(1 20 48 / 0.35);
+    transition: background-color var(--ease-quick), transform var(--ease-quick), box-shadow var(--ease-quick);
+  }
+  .btn:not(:disabled):hover {
+    @apply bg-action-strong;
+  }
+  .btn:not(:disabled):active {
+    transform: translateY(1px);
+    box-shadow: inset 0 2px 3px rgb(1 20 48 / 0.45);
+  }
+  .btn:disabled {
+    box-shadow: none;
+  }
+
+  /*
+   * Ticket button: the main booking action is shaped like a ticket, with
+   * punched notches and a perforated stub that carries the count and total.
+   */
+  /* Use together with .btn */
+  .btn-ticket {
+    @apply rounded-[4px] py-0 pl-6 pr-0 text-base;
+    min-height: 3.25rem;
+    --notch: 7px;
+    mask:
+      radial-gradient(circle var(--notch) at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat,
+      radial-gradient(circle var(--notch) at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
+  }
+  .btn-ticket .stub {
+    @apply ml-auto flex items-center self-stretch pl-4 pr-6 font-display text-lg font-bold tracking-wide;
+    border-left: 2px dashed rgb(255 255 255 / 0.45);
+  }
+  .btn-ticket:disabled .stub {
+    border-left-color: var(--color-seat-edge);
+  }
+
+  .btn-quiet {
+    @apply inline-flex cursor-pointer select-none items-center justify-center gap-2 rounded-[var(--radius-btn)] border
+      border-seat-edge/60 px-4 py-2.5 font-bold text-stage hover:border-stage hover:bg-white/5;
+    transition: border-color var(--ease-quick), background-color var(--ease-quick), transform var(--ease-quick);
+  }
+  .btn-quiet:active {
+    transform: translateY(1px);
+  }
+
+  .btn-danger {
+    @apply inline-flex cursor-pointer select-none items-center justify-center gap-2 rounded-[var(--radius-btn)] border border-alert
+      px-4 py-2.5 font-bold text-alert hover:bg-alert hover:text-house disabled:cursor-not-allowed disabled:opacity-60;
+    transition: background-color var(--ease-quick), color var(--ease-quick), transform var(--ease-quick);
+  }
+  .btn-danger:not(:disabled):active {
+    transform: translateY(1px);
+  }
+
+  /* Busy state for any button: a small spinner replaces nothing, it sits before the label. */
+  .is-busy::before {
+    content: "";
+    @apply inline-block h-4 w-4 rounded-full border-2 border-current border-r-transparent;
+    animation: spin 0.7s linear infinite;
+  }
+
+  .field {
+    @apply w-full rounded-[var(--radius-btn)] border border-seat-edge/70 bg-floor px-4 py-3 text-stage placeholder-muted/70
+      transition-colors focus:border-signal focus:outline-none;
+  }
+
+  .link {
+    @apply font-bold text-link underline decoration-link/40 underline-offset-4 hover:decoration-link;
+  }
+}
+
+/* A booked seat is crossed out, so its state does not depend on colour. */
+.seat-booked {
+  background-image: linear-gradient(
+    to top right,
+    transparent calc(50% - 1px),
+    var(--color-floor) calc(50% - 1px),
+    var(--color-floor) calc(50% + 1px),
+    transparent calc(50% + 1px)
+  );
+}
+
+/* ==========================================================================
+   Motion. Every animation here explains a change: something arrived,
+   left, was chosen, or moved to another page.
+   ========================================================================== */
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade-out {
+  to { opacity: 0; transform: translateY(-6px); }
+}
+/* A chosen seat folds down like a theatre seat. */
+@keyframes seat-fold {
+  0% { transform: translateY(0) scaleY(1); }
+  45% { transform: translateY(-2px) scaleY(0.82); }
+  100% { transform: translateY(-4px) scaleY(1); }
+}
+
+.anim-in { animation: rise-in var(--ease-settle) both; }
+@keyframes bar-up { from { transform: translateY(calc(100% + 1rem)); } }
+@keyframes bar-down { to { transform: translateY(calc(100% + 1rem)); } }
+.bar-in { animation: bar-up var(--ease-settle) both; }
+.bar-out { animation: bar-down 200ms ease-in both; }
+.anim-out { animation: fade-out 180ms ease-in both; }
+.seat-fold { animation: seat-fold 260ms cubic-bezier(0.2, 0, 0, 1) both; }
+
+/* E-ticket paper: a dashed tear line with two punched notches in the dialog colour. */
+.ticket-tear {
+  position: relative;
+  margin: 0 1.25rem;
+  border-top: 2px dashed rgb(2 29 72 / 0.35);
+}
+.ticket-tear::before,
+.ticket-tear::after {
+  content: "";
+  position: absolute;
+  top: -11px;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: var(--color-house);
+}
+.ticket-tear::before { left: -2.05rem; }
+.ticket-tear::after { right: -2.05rem; }
+/* Landscape ticket: the tear runs top to bottom and the notches move to the edges. */
+@media (min-width: 768px) {
+  .ticket-tear {
+    margin: 1.25rem 0;
+    border-top: 0;
+    border-left: 2px dashed rgb(2 29 72 / 0.35);
+  }
+  .ticket-tear::before,
+  .ticket-tear::after { left: -11px; right: auto; }
+  .ticket-tear::before { top: -2.05rem; }
+  .ticket-tear::after { top: auto; bottom: -2.05rem; }
+}
+
+/* Floating navbar slides away on scroll down, and back on scroll up or keyboard focus. */
+.floating-nav {
+  transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
+  view-transition-name: site-nav;
+}
+.floating-nav.nav-hidden:not(:focus-within) {
+  transform: translateY(calc(-100% - 1.5rem));
+}
+
+/* Page-to-page: a short cross-fade, and the event title travels between list and page. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 220ms;
+}
+::view-transition-group(*) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Dialogs: native <dialog>, so focus, Esc and the inert page come for free. */
+dialog.sheet {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-seat-edge) transparent;
+  opacity: 0;
+  transform: translateY(18px) scale(0.98);
+  transition:
+    opacity var(--ease-settle),
+    transform var(--ease-settle),
+    overlay var(--ease-settle) allow-discrete,
+    display var(--ease-settle) allow-discrete;
+}
+dialog.sheet[open] {
+  opacity: 1;
+  transform: none;
+}
+@starting-style {
+  dialog.sheet[open] {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+}
+dialog.sheet::backdrop {
+  background: rgb(1 20 48 / 0);
+  transition:
+    background-color var(--ease-settle),
+    overlay var(--ease-settle) allow-discrete,
+    display var(--ease-settle) allow-discrete;
+}
+dialog.sheet[open]::backdrop {
+  background: rgb(1 20 48 / 0.86);
+}
+@starting-style {
+  dialog.sheet[open]::backdrop {
+    background: rgb(1 20 48 / 0);
+  }
+}
+/* On phones the dialog is a sheet that rises from the bottom. */
+@media (max-width: 639px) {
+  dialog.sheet {
+    margin: auto 0 0;
+    width: 100%;
+    max-width: 100%;
+    transform: translateY(100%);
+  }
+  @starting-style {
+    dialog.sheet[open] { transform: translateY(100%); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  html {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   Seat picker: the hall seen from the back, tiered and tilted.
+   ========================================================================== */
+.hall-floor {
+  background:
+    linear-gradient(to bottom, rgb(238 242 248 / 0.07), transparent 45%),
+    var(--color-floor);
+}
+/* The light from the stage falls on the first rows. */
+.stage-lip {
+  box-shadow: 0 10px 40px -6px rgb(238 242 248 / 0.28);
+}
+.hall-tilt {
+  perspective: 900px;
+}
+.hall-tilt > div {
+  transform: rotateX(22deg);
+  transform-origin: 50% 100%;
+}
+.hall-compact .seat {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+/* The view preview glides between seats instead of jumping. */
+.view-preview rect,
+.view-preview g {
+  transform-origin: 0 0;
+  transition: transform var(--ease-settle), opacity var(--ease-settle);
+}
+.seat {
+  will-change: transform;
+  transition: transform var(--ease-quick), background-color var(--ease-quick), border-color var(--ease-quick);
+}
+.seat:not(:disabled):hover,
+.seat:not(:disabled):focus-visible {
+  transform: translateY(-3px);
+}
+/* Sightline: a dashed beam travelling from your seat to the stage. */
+.sightline {
+  stroke: var(--color-signal);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 5;
+  animation: beam 900ms linear infinite;
+}
+@keyframes beam { to { stroke-dashoffset: -18; } }
+@media (prefers-reduced-motion: reduce) {
+  .sightline { animation: none; }
+}
