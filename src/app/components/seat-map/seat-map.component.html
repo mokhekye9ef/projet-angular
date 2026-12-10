@@ -1,0 +1,43 @@
+<div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+  <div class="flex items-center justify-between mb-4">
+    <h3 class="text-lg font-bold text-slate-900">Plan de salle</h3>
+    <span class="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">Max 5 places</span>
+  </div>
+
+  <div class="w-4/5 mx-auto bg-gradient-to-r from-slate-700 via-slate-900 to-slate-700 text-white text-center text-xs font-semibold py-2 rounded-t-2xl mb-6 tracking-widest uppercase shadow-md">
+    Scène
+  </div>
+
+  <div class="flex flex-col gap-2.5 items-center">
+    @for (row of rows; track row) {
+      <div class="flex gap-2.5">
+        @for (col of cols; track col) {
+          @let seatId = getSeatId(row, col);
+          <button
+            type="button"
+            [appSeatStatus]="getSeatStatus(seatId)"
+            (click)="onToggle(seatId)"
+            class="w-10 h-10 rounded-xl border text-xs font-bold transition-transform active:scale-95 cursor-pointer shadow-xs"
+          >
+            {{ seatId }}
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="flex justify-center gap-6 mt-6 pt-4 border-t border-slate-100 text-xs text-slate-600">
+    <span class="flex items-center gap-1.5">
+      <span class="w-3.5 h-3.5 rounded bg-emerald-100 border border-emerald-300 inline-block"></span>
+      Disponible
+    </span>
+    <span class="flex items-center gap-1.5">
+      <span class="w-3.5 h-3.5 rounded bg-indigo-600 inline-block"></span>
+      Sélectionnée
+    </span>
+    <span class="flex items-center gap-1.5">
+      <span class="w-3.5 h-3.5 rounded bg-slate-200 inline-block"></span>
+      Réservée
+    </span>
+  </div>
+</div>

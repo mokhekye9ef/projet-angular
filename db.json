@@ -1,0 +1,109 @@
+{
+  "events": [
+    {
+      "id": "1",
+      "title": "Carthage Jazz Night",
+      "category": "Concert",
+      "date": "2026-12-15",
+      "time": "20:00",
+      "venue": "Théâtre Romain de Carthage",
+      "price": 65,
+      "totalSeats": 24,
+      "bookedSeats": [
+        "A1",
+        "A2",
+        "B4",
+        "C3",
+        "A4",
+        "A5"
+      ],
+      "image": "https://images.unsplash.com/photo-1511192336575-5a79af67a629?w=800&q=80",
+      "description": "Une soirée exceptionnelle de jazz acoustique sous les étoiles au Théâtre Romain."
+    },
+    {
+      "id": "2",
+      "title": "Angular Tunisia Conf 2026",
+      "category": "Conférence",
+      "date": "2026-12-20",
+      "time": "09:30",
+      "venue": "Cité des Sciences, Tunis",
+      "price": 40,
+      "totalSeats": 24,
+      "bookedSeats": [
+        "A3",
+        "A4",
+        "B1"
+      ],
+      "image": "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&q=80",
+      "description": "Conférence technique dédiée à Angular 22, aux signaux et aux architectures modernes."
+    },
+    {
+      "id": "3",
+      "title": "Derby Tunisois - Finale",
+      "category": "Sport",
+      "date": "2026-12-28",
+      "time": "17:00",
+      "venue": "Stade de Radès",
+      "price": 30,
+      "totalSeats": 24,
+      "bookedSeats": [
+        "B2",
+        "B3",
+        "C1",
+        "C2",
+        "D4",
+        "A6"
+      ],
+      "image": "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&q=80",
+      "description": "Le grand choc de la saison au stade olympique de Radès."
+    },
+    {
+      "id": "4",
+      "title": "Festival du Rire",
+      "category": "Théâtre",
+      "date": "2027-01-05",
+      "time": "19:30",
+      "venue": "Théâtre Municipal de Tunis",
+      "price": 50,
+      "totalSeats": 24,
+      "bookedSeats": [
+        "A5",
+        "D1"
+      ],
+      "image": "https://images.unsplash.com/photo-1585699324551-f6c309eedeca?w=800&q=80",
+      "description": "Stand-up et comédie avec les meilleurs humoristes de la scène nationale."
+    }
+  ],
+  "reservations": [
+    {
+      "eventId": "1",
+      "eventTitle": "Carthage Jazz Night",
+      "eventDate": "2026-12-15",
+      "customerName": "Elyes Sallem",
+      "customerEmail": "ilyes.sallem@gmail.com",
+      "customerPhone": "11111111",
+      "seats": [
+        "A4",
+        "A5"
+      ],
+      "totalPrice": 130,
+      "createdAt": "2026-11-26",
+      "id": "smpD5D_1J2Y"
+    },
+    {
+      "eventId": "3",
+      "eventTitle": "Derby Tunisois - Finale",
+      "eventDate": "2026-12-28",
+      "customerName": "Elyes Sallem",
+      "customerEmail": "ilyes.sallem@gmail.com",
+      "customerPhone": "11111111",
+      "seats": [
+        "A6"
+      ],
+      "totalPrice": 30,
+      "createdAt": "2026-11-26",
+      "id": "pbnTuL1TsEg"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}
